@@ -1,0 +1,85 @@
+{
+  "info": {
+    "name": "OCAI Awards 2026 API",
+    "description": "Local development collection. Use fictional sample data only.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "awardId", "value": "" },
+    { "key": "nominationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"Maya Sharma\",\"email\":\"maya@example.com\",\"password\":\"FictionalPass123\"}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"admin@ocai-awards.local\",\"password\":\"ChangeMe123!\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Awards",
+      "item": [
+        { "name": "List active awards", "request": { "method": "GET", "url": "{{baseUrl}}/awards" } },
+        {
+          "name": "Create award (admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"title\":\"Community Champion\",\"description\":\"Celebrating fictional community leadership.\",\"eligibility\":\"Open to local volunteers.\",\"icon\":\"🌱\",\"accent\":\"mint\",\"isActive\":true}" },
+            "url": "{{baseUrl}}/admin/awards"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nominations",
+      "item": [
+        {
+          "name": "Submit nomination",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"awardId\":\"{{awardId}}\",\"isSelf\":true,\"nomineeName\":\"Aarav Sharma\",\"ageGroup\":\"18-25\",\"mobile\":\"+91 9876543210\",\"email\":\"aarav@example.com\",\"socialUrl\":\"https://example.com/aarav\",\"bio\":\"A fictional nominee and community volunteer.\"}" },
+            "url": "{{baseUrl}}/nominations"
+          }
+        },
+        { "name": "My nominations", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/nominations/me" } },
+        { "name": "Admin list (paginated)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/nominations?page=1&limit=10&status=Pending" } },
+        {
+          "name": "Update status (admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"status\":\"Accepted\",\"adminRemarks\":\"Reviewed for the assessment.\"}" },
+            "url": "{{baseUrl}}/admin/nominations/{{nominationId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        { "name": "Dashboard", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/dashboard" } },
+        { "name": "Users (paginated)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/admin/users?page=1&limit=10" } }
+      ]
+    }
+  ]
+}
