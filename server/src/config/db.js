@@ -1,8 +1,25 @@
-import mongoose from "mongoose";
+import pg from "pg";
 
-export async function connectDatabase() {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("MONGODB_URI is required");
-  await mongoose.connect(uri);
-  console.log("Connected to MongoDB");
+let pool;
+
+export function getPool() {
+  if (!pool) pool = new pg.Pool({ connectionString: process.env.SUPABASE_DB_URL, ssl: { rejectUnauthorized: false }, max: 5 });
+  return pool;
+}
+
+export async function query(text, params = []) {
+  const result = await getPool().query(text, params);
+  return result.rows;
+}
+
+export async function closeDatabase() {
+  if (pool) {
+    await pool.end();
+    pool = undefined;
+  }
+}
+
+export function isConnectionError(error) {
+  return ["ECONNREFUSED", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN"].includes(error?.code)
+    || /fetch failed|connection.*refused|getaddrinfo/i.test(error?.message ?? "");
 }

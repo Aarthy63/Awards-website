@@ -1,13 +1,17 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import User from "../models/User.js";
+import { findUserByEmail, createUser } from "../repositories.js";
 import { authenticate } from "../middleware/auth.js";
 
 const router = Router();
 
 function issueToken(user) {
   return jwt.sign({ sub: user.id }, process.env.JWT_SECRET, { expiresIn: "7d" });
+}
+
+function publicUser(user) {
+  return { id: user.id, name: user.name, email: user.email, role: user.role };
 }
 
 router.post("/register", async (req, res, next) => {
@@ -23,12 +27,13 @@ router.post("/register", async (req, res, next) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       return res.status(400).json({ success: false, message: "Enter a valid email address." });
     }
+    const existing = await findUserByEmail(normalizedEmail);
+    if (existing) {
+      return res.status(409).json({ success: false, message: "An account with that email already exists." });
+    }
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = await User.create({ name: name.trim(), email: normalizedEmail, password: passwordHash });
-    res.status(201).json({
-      success: true,
-      data: { token: issueToken(user), user: { id: user.id, name: user.name, email: user.email, role: user.role } }
-    });
+    const user = await createUser({ name: name.trim(), email: normalizedEmail, passwordHash });
+    res.status(201).json({ success: true, data: { token: issueToken(user), user: publicUser(user) } });
   } catch (error) {
     next(error);
   }
@@ -40,13 +45,10 @@ router.post("/login", async (req, res, next) => {
     if (!email || !password) {
       return res.status(400).json({ success: false, message: "Email and password are required." });
     }
-    const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+password");
+    const user = await findUserByEmail(email.trim().toLowerCase());
     const valid = user && await bcrypt.compare(password, user.password);
     if (!valid) return res.status(401).json({ success: false, message: "Email or password is incorrect." });
-    res.json({
-      success: true,
-      data: { token: issueToken(user), user: { id: user.id, name: user.name, email: user.email, role: user.role } }
-    });
+    res.json({ success: true, data: { token: issueToken(user), user: publicUser(user) } });
   } catch (error) {
     next(error);
   }

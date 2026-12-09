@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import User from "../models/User.js";
+import { findUserById } from "../repositories.js";
 
 export async function authenticate(req, res, next) {
   const token = req.headers.authorization?.replace(/^Bearer\s+/i, "");
@@ -11,7 +11,7 @@ export async function authenticate(req, res, next) {
     return res.status(401).json({ success: false, message: "Session is invalid or expired." });
   }
   try {
-    const user = await User.findById(payload.sub).select("name email role");
+    const user = await findUserById(payload.sub);
     if (!user) return res.status(401).json({ success: false, message: "Account not found." });
     req.user = user;
     next();
