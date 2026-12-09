@@ -2,12 +2,10 @@
   "name": "ocai-awards-2026",
   "private": true,
   "scripts": {
-    "dev": "concurrently -k -n API,WEB -c blue,magenta \"npm:dev:server\" \"npm:dev:client\"",
-    "dev:server": "npm --prefix server run dev",
-    "dev:client": "npm --prefix client run dev",
+    "dev": "npm --prefix client run dev",
     "build": "npm --prefix client run build",
-    "test": "npm --prefix server test",
-    "seed": "npm --prefix server run seed"
+    "seed": "npm --prefix server run seed",
+    "test": "npm --prefix server test"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

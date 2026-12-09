@@ -2,9 +2,9 @@
 
 ## Product intent & audience
 
-- Web app with two layers: React frontend + Express backend backed by MongoDB.
-- Domain features include users, awards, and nominations (signup/login, nomination submission).
-- User's immediate goal: get a working live preview of the site.
+- Web app: OCAI awards platform — React frontend + hosted API on Supabase Edge Functions backed by Supabase database.
+- Features: user signup/sign-in, browsing award categories, submitting nominations, tracking nomination status, and an admin review console with access control.
+- User's goal achieved: clean, fully working live preview.
 
 ## Brand personality & voice
 
@@ -16,12 +16,13 @@
 
 ## Decisions, constraints & rationale
 
-- Environment constraint: MongoDB is not available in the dev/preview environment; backend can't start without it.
-- Backend issue: the API process hangs silently at startup instead of failing fast, which can stall the entire shared dev/preview command.
-- Proposed path (awaiting user choice): migrate data layer from MongoDB to the available Supabase instance (recommended, keeps frontend unchanged) vs. keep MongoDB with static preview and non-functional auth/nomination flows.
-- Frontend builds successfully; the blocker is entirely on the backend/data layer.
+- MongoDB is unavailable in the dev/preview environment; original Express backend hung silently at startup and crashed the shared preview command.
+- Resolved by migrating the entire API to Supabase Edge Functions (same endpoints, DB connection built in), so frontend code works unchanged and only the site runs locally.
+- Old MongoDB server code was removed as dead code; test data cleaned up after verification.
+- All flows verified end-to-end live: auth, awards listing, nomination submission/tracking, admin access control.
+- Seeded admin account: `admin@ocai-awards.local` / `OcaiAdmin2026!` (shared with user; advised to change password).
 
 ## Open questions & assumptions
 
-- Awaiting user decision: migrate to Supabase, or keep MongoDB with degraded preview?
-- Assumption (pending confirmation): all dynamic features (auth, nominations) depend on the backend — no static fallbacks exist yet.
+- User should rotate the seeded admin password; no confirmation yet.
+- Supabase project/credentials presumably pre-provisioned in the environment; assume they persist across sessions (unverified).
